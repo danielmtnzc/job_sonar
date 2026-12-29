@@ -14,8 +14,6 @@ Aplicación de escritorio para Windows que busca ofertas de empleo con tu propia
 
 Como el programa no está firmado, Windows puede avisar de «editor desconocido»: pulsa **Más información → Ejecutar de todas formas**. Acepta instalar y tendrás el icono en el escritorio y en el menú Inicio.
 
-Si usabas la versión anterior, llamada **Mis Ofertas**, cierra la aplicación y abre `JobSonar.exe`: tus datos se conservan.
-
 ## Actualizaciones
 
 Al abrirse, JobSonar consulta en GitHub cuál es la última versión publicada. Si hay una más nueva, muestra un aviso con el botón **Descargar**: baja el nuevo `JobSonar.exe`, ábrelo y acepta actualizar. No se envían datos tuyos en esa consulta.
@@ -68,7 +66,6 @@ go build -trimpath -ldflags="-H windowsgui -s -w" -o JobSonar.exe .
 | `win.go` | Ventana, instalación y accesos directos |
 | `uninstall.go` | Desinstalador |
 | `update.go` | Aviso de versión nueva (la constante `version` debe coincidir con la etiqueta de la release) |
-| `migrate.go` | Traspaso de datos desde Mis Ofertas |
 | `other.go` | Versión sin ventana para probar en Linux: `go run . <carpeta-de-datos>` |
 | `gen/main.go` | Icono e información del `.exe` |
 

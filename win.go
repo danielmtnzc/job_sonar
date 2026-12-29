@@ -191,9 +191,6 @@ func main() {
 		msg(err.Error(), windows.MB_ICONERROR)
 		return
 	}
-	if !migrate(os.Getenv("LOCALAPPDATA")) {
-		return
-	}
 	dir := filepath.Join(os.Getenv("LOCALAPPDATA"), "JobSonar")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		msg(err.Error(), windows.MB_ICONERROR)
