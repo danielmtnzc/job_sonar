@@ -15,7 +15,7 @@ func main() {
 	check(err)
 	check(rs.SetIcon(winres.ID(1), icon))
 	rs.SetManifest(winres.AppManifest{DPIAwareness: winres.DPIPerMonitorV2, UseCommonControlsV6: true})
-	v := version.Info{FileVersion: [4]uint16{1, 2, 0, 0}, ProductVersion: [4]uint16{1, 2, 0, 0}}
+	v := version.Info{FileVersion: [4]uint16{1, 3, 0, 0}, ProductVersion: [4]uint16{1, 3, 0, 0}}
 	check(v.Set(0x0c0a, version.FileDescription, "JobSonar"))
 	check(v.Set(0x0c0a, version.ProductName, "JobSonar"))
 	rs.SetVersionInfo(v)
