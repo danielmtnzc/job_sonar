@@ -1,6 +1,6 @@
 name: Publicar
 
-# Cada cambio pasa los tests y comprueba que compila. Al publicar una release, además adjunta JobSonar.exe.
+# Cada cambio pasa los tests y comprueba que compila. Al publicar una release, además adjunta JobSonar.exe y JobSonar-linux.tar.gz.
 on:
   push:
     branches: [main]
@@ -28,7 +28,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: node --test
 
-  exe:
+  build:
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -40,8 +40,9 @@ jobs:
       - run: go mod tidy
       - run: go run ./gen
       - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-H windowsgui -s -w" -o JobSonar.exe .
+      - run: GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o JobSonar . && tar czf JobSonar-linux.tar.gz JobSonar
       - if: github.event_name == 'release'
-        run: gh release upload "$TAG" JobSonar.exe --clobber
+        run: gh release upload "$TAG" JobSonar.exe JobSonar-linux.tar.gz --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
