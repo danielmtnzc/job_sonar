@@ -8,7 +8,7 @@ Aplicación de escritorio para Windows que busca ofertas de empleo con tu propia
 
 ## Descargar
 
-**[Página de descarga](https://danielmtnzc.github.io/job_sonar/)**
+**[Página de descarga](https://aevloop.com/jobsonar/)**
 
 **[Descargar la última versión](https://github.com/danielmtnzc/job_sonar/releases/latest)** y abre `JobSonar.exe`.
 
