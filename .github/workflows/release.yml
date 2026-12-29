@@ -1,7 +1,9 @@
 name: Publicar
 
-# Al publicar una release compila JobSonar.exe y lo adjunta. A mano solo comprueba que compila.
+# Cada cambio pasa los tests y comprueba que compila. Al publicar una release, además adjunta JobSonar.exe.
 on:
+  push:
+    branches: [main]
   release:
     types: [published]
   workflow_dispatch:
@@ -10,7 +12,24 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - run: go mod tidy
+      - run: go test ./...
+      - if: runner.os == 'Linux'
+        run: node --test
+
   exe:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
