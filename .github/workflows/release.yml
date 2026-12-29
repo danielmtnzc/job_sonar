@@ -1,0 +1,28 @@
+name: Publicar
+
+# Al publicar una release compila JobSonar.exe y lo adjunta. A mano solo comprueba que compila.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - run: go mod tidy
+      - run: go run ./gen
+      - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-H windowsgui -s -w" -o JobSonar.exe .
+      - if: github.event_name == 'release'
+        run: gh release upload "$TAG" JobSonar.exe --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
