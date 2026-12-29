@@ -68,6 +68,7 @@ go build -trimpath -ldflags="-H windowsgui -s -w" -o JobSonar.exe .
 | `update.go` | Aviso de versión nueva (la constante `version` debe coincidir con la etiqueta de la release) |
 | `other.go` | Versión sin ventana para probar en Linux: `go run . <carpeta-de-datos>` |
 | `gen/main.go` | Icono e información del `.exe` |
+| `*_test.go`, `web_test.mjs` | Tests: `go test ./...` y `node --test` |
 
 **Publicar una versión:** actualiza `version` en `update.go` y crea una *release* en GitHub. La acción «Publicar» compila el `.exe` y lo adjunta.
 
