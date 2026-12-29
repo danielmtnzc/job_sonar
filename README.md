@@ -1,6 +1,6 @@
 # JobSonar
 
-Aplicación de escritorio para Windows que busca ofertas de empleo con tu propia IA (Gemini, ChatGPT o Claude) y te ayuda a seguirlas.
+Aplicación de escritorio para Windows y Linux que busca ofertas de empleo con tu propia IA (Gemini, ChatGPT o Claude) y te ayuda a seguirlas.
 
 ![Pantalla principal, con datos de ejemplo inventados](https://aevloop.com/jobsonar/captura.png)
 
@@ -10,17 +10,32 @@ Aplicación de escritorio para Windows que busca ofertas de empleo con tu propia
 
 **[Página de descarga](https://aevloop.com/jobsonar/)**
 
-**[Descargar la última versión](https://github.com/danielmtnzc/job_sonar/releases/latest)** y abre `JobSonar.exe`.
+**[Descargar la última versión](https://github.com/danielmtnzc/job_sonar/releases/latest)** .
+
+### Windows
+
+Descarga `JobSonar.exe` y ábrelo.
 
 Como el programa no está firmado, Windows puede avisar de «editor desconocido»: pulsa **Más información → Ejecutar de todas formas**. Acepta instalar y tendrás el icono en el escritorio y en el menú Inicio.
 
+### Linux (64 bits)
+
+Descarga `JobSonar-linux.tar.gz` y, en un terminal, desde la carpeta donde esté:
+
+```sh
+tar xzf JobSonar-linux.tar.gz && ./JobSonar
+```
+
+Acepta instalar y JobSonar aparecerá en el menú de aplicaciones. Para desinstalar, clic derecho en su icono → **Desinstalar JobSonar**, o `~/.local/bin/jobsonar --uninstall`.
+
 ## Actualizaciones
 
-Al abrirse, JobSonar consulta en GitHub cuál es la última versión publicada. Si hay una más nueva, muestra un aviso con el botón **Descargar**: baja el nuevo `JobSonar.exe`, ábrelo y acepta actualizar. No se envían datos tuyos en esa consulta.
+Al abrirse, JobSonar consulta en GitHub cuál es la última versión publicada. Si hay una más nueva, muestra un aviso con el botón **Descargar**: baja la versión nueva, ábrela igual que la primera vez y acepta actualizar. No se envían datos tuyos en esa consulta.
 
 ## Requisitos
 
 - Windows 10 u 11 de 64 bits con WebView2 (Windows 11 ya lo incluye).
+- O Linux de 64 bits. La ventana usa Chrome, Chromium, Edge o Brave; sin ninguno, se abre en tu navegador.
 - La herramienta de línea de órdenes de tu IA, instalada y con tu sesión iniciada:
 
 | IA | Herramienta | Orden |
@@ -43,9 +58,9 @@ Comprueba siempre que cada anuncio sigue abierto: la IA puede equivocarse.
 
 ## Tus datos
 
-Se guardan en tu equipo, en `%LOCALAPPDATA%\JobSonar`. El texto de tu CV se envía a la IA que elijas para buscar y valorar ofertas, y queda sujeto a sus condiciones.
+Se guardan en tu equipo: en `%LOCALAPPDATA%\JobSonar` (Windows) o `~/.local/share/JobSonar` (Linux). El texto de tu CV se envía a la IA que elijas para buscar y valorar ofertas, y queda sujeto a sus condiciones.
 
-En preferencias puedes **exportar** e **importar** tus datos. Al desinstalar (Configuración → Aplicaciones, o menú Inicio) se borran el programa y esos datos.
+En preferencias puedes **exportar** e **importar** tus datos. Al desinstalar se borran el programa y esos datos.
 
 ## Para desarrolladores
 
@@ -64,13 +79,13 @@ go build -trimpath -ldflags="-H windowsgui -s -w" -o JobSonar.exe .
 | `web/app.html` | Toda la interfaz |
 | `server.go` | Servidor local, datos y llamada a la IA |
 | `win.go` | Ventana, instalación y accesos directos |
-| `uninstall.go` | Desinstalador |
+| `uninstall.go` | Desinstalador de Windows |
 | `update.go` | Aviso de versión nueva (la constante `version` debe coincidir con la etiqueta de la release) |
-| `other.go` | Versión sin ventana para probar en Linux: `go run . <carpeta-de-datos>` |
+| `linux.go` | Ventana, instalación y desinstalador en Linux. Solo el servidor: `go run . --servir <carpeta>` |
 | `gen/main.go` | Icono e información del `.exe` |
 | `*_test.go`, `web_test.mjs` | Tests: `go test ./...` y `node --test` |
 
-**Publicar una versión:** actualiza `version` en `update.go` y crea una *release* en GitHub. La acción «Publicar» compila el `.exe` y lo adjunta.
+**Publicar una versión:** actualiza `version` en `update.go` y crea una *release* en GitHub. La acción «Publicar» compila las versiones de Windows y Linux y las adjunta.
 
 No subas `datos.json` ni copias exportadas: contienen tu CV.
 

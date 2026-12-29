@@ -11,7 +11,7 @@ import (
 )
 
 // version must match the tag of the release that ships it.
-const version = "1.2"
+const version = "1.3"
 
 const releasePage = "https://github.com/danielmtnzc/job_sonar/releases/latest"
 

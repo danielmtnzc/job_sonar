@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -46,6 +47,7 @@ type app struct {
 	dir, host, token string
 	mu               sync.Mutex
 	job              *job
+	seen             atomic.Int64 // last request from the page (Linux)
 }
 
 func newToken() string {
@@ -195,6 +197,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(w, 403, map[string]string{"error": "Recarga la ventana."})
 		return
 	}
+	a.seen.Store(time.Now().UnixNano())
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 32<<20))
 	if err != nil {
 		reply(w, 413, map[string]string{"error": "Demasiado grande."})
