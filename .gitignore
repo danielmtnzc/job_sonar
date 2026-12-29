@@ -1,0 +1,8 @@
+*.exe
+*.syso
+testsrv
+# datos personales: nunca al repositorio
+datos*.json
+mis-ofertas-*.json
+jobsonar-*.json
+trabajo/
