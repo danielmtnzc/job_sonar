@@ -2,7 +2,7 @@
 
 Aplicación de escritorio para Windows que busca ofertas de empleo con tu propia IA (Gemini, ChatGPT o Claude) y te ayuda a seguirlas.
 
-![Pantalla principal, con datos de ejemplo inventados](docs/captura.png)
+![Pantalla principal, con datos de ejemplo inventados](https://aevloop.com/jobsonar/captura.png)
 
 *Captura con datos de ejemplo: las empresas y ofertas son inventadas.*
 
