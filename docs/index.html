@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JobSonar · Encuentra ofertas de empleo con tu IA</title>
+<meta name="description" content="App gratuita para Windows que busca ofertas de empleo con Claude, ChatGPT o Gemini y te ayuda a seguirlas.">
+<meta property="og:title" content="JobSonar">
+<meta property="og:description" content="Busca ofertas de empleo con tu propia IA. Gratis, para Windows.">
+<meta property="og:image" content="https://danielmtnzc.github.io/job_sonar/captura.png">
+<link rel="icon" href="icono.png">
+<style>
+:root{--bg:#f4f8f7;--card:#fff;--line:#dde8e5;--ink:#0f2723;--muted:#56706a;--accent:#0a7563;--deep:#06231e;--mint:#5ee3c1;--coral:#ff8a66}
+@media (prefers-color-scheme:dark){:root{--bg:#081412;--card:#0f201d;--line:#1d3631;--ink:#e8f4f1;--muted:#9bb5ae;--accent:#4fd1b0}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:17px/1.6 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+.wrap{width:min(1080px,100% - 40px);margin:0 auto}
+a{color:var(--accent)}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(1.7rem,3.6vw,2.4rem);text-align:center;margin-bottom:36px}
+
+header{background:radial-gradient(1100px 700px at 50% 0,#0e5a4b 0,var(--deep) 70%);color:#eafaf5;position:relative;overflow:hidden;padding-bottom:200px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;position:relative;z-index:2}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.2rem}
+.logo img{width:36px;height:36px}
+nav a.link{color:#cdeee5;text-decoration:none;font-size:.95rem}
+.sonar{position:absolute;left:50%;top:300px;width:0;height:0;pointer-events:none}
+.sonar i{position:absolute;width:1100px;height:1100px;left:-550px;top:-550px;border:1px solid var(--mint);border-radius:50%;opacity:0;animation:ping 7.5s linear infinite}
+.sonar i:nth-child(2){animation-delay:2.5s}.sonar i:nth-child(3){animation-delay:5s}
+@keyframes ping{0%{transform:scale(.1);opacity:.55}100%{transform:scale(1.15);opacity:0}}
+.hero{text-align:center;padding-top:56px;position:relative;z-index:2}
+.pill{display:inline-block;border:1px solid #ffffff30;background:#ffffff12;border-radius:99px;padding:5px 16px;font-size:.88rem}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);margin:22px auto 18px;max-width:14ch}
+h1 span{background:linear-gradient(90deg,var(--mint),#b8f7a6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:56ch;margin:0 auto 34px;color:#bfe0d8;font-size:1.15rem}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--coral);color:#231006;font-weight:700;font-size:1.12rem;text-decoration:none;padding:17px 34px;border-radius:16px;box-shadow:0 14px 34px #ff8a6645;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 20px 40px #ff8a6660}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.small{margin-top:14px;font-size:.9rem;color:#8fbdb2}
+
+.shot{margin-top:-150px;position:relative;z-index:3}
+.window{border-radius:16px;overflow:hidden;background:#dfe8e6;border:1px solid var(--line);box-shadow:0 40px 90px #0006}
+.bar{display:flex;gap:7px;padding:11px 14px}
+.bar b{width:11px;height:11px;border-radius:50%;background:#a9bcb7}
+.window img{display:block;width:100%;height:auto}
+.note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:12px}
+
+section{padding:88px 0 0}
+.ais{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.ais div{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:12px 28px;font-weight:600}
+.center{text-align:center;color:var(--muted);max-width:60ch;margin:22px auto 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.card svg{width:44px;height:44px;padding:10px;border-radius:12px;background:#0a756318;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:16px}
+.card h3{font-size:1.15rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.98rem}
+.steps{counter-reset:s;list-style:none}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:800;margin-bottom:16px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 24px;max-width:760px;margin:0 auto 12px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin-top:10px}
+table{border-collapse:collapse;margin-top:12px;width:100%}
+td{border-top:1px solid var(--line);padding:8px 4px;color:var(--muted)}
+.cta{margin:96px 0 0;background:linear-gradient(135deg,#0e5a4b,var(--deep));color:#eafaf5;border-radius:28px;padding:60px 24px;text-align:center}
+.cta h2{margin-bottom:26px}
+footer{padding:44px 0;text-align:center;color:var(--muted);font-size:.92rem}
+@media (max-width:640px){header{padding-bottom:150px}.shot{margin-top:-110px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.sonar i{opacity:.12;transform:scale(.6)}.sonar i:nth-child(2){transform:scale(.85)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+  <nav class="wrap">
+    <div class="logo"><img src="icono.png" alt="">JobSonar</div>
+    <a class="link" href="https://github.com/danielmtnzc/job_sonar">Código en GitHub</a>
+  </nav>
+  <div class="hero wrap">
+    <span class="pill">Gratis y de código abierto</span>
+    <h1>Que tu IA busque <span>tu próximo trabajo</span></h1>
+    <p class="lead">Sube tu CV, pulsa un botón y recibe ofertas ordenadas según lo bien que encajan contigo. Con Claude, ChatGPT o Gemini.</p>
+    <a class="btn" href="https://github.com/danielmtnzc/job_sonar/releases/latest/download/JobSonar.exe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>
+      Descargar para Windows
+    </a>
+    <p class="small">Windows 10 u 11 de 64 bits · unos 10 MB · <a href="#requisitos" style="color:inherit">ver requisitos</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="shot">
+    <div class="window">
+      <div class="bar" aria-hidden="true"><b></b><b></b><b></b></div>
+      <img src="captura.png" width="1280" height="760" alt="Pantalla principal de JobSonar con una oferta y su porcentaje de encaje">
+    </div>
+    <p class="note">Captura con datos de ejemplo: la empresa y las ofertas son inventadas.</p>
+  </div>
+
+  <section>
+    <h2>Elige la IA que ya usas</h2>
+    <div class="ais"><div>Claude</div><div>ChatGPT</div><div>Gemini</div></div>
+    <p class="center">La búsqueda se hace con tu propia cuenta, así que dependen de ella el uso disponible y sus límites.</p>
+  </section>
+
+  <section>
+    <h2>Todo tu proceso en un sitio</h2>
+    <div class="grid">
+      <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><h3>Busca por ti</h3><p>Pulsa «Buscar ofertas» y la IA rastrea anuncios según tus puestos, modalidad y ubicación.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><h3>Te dice si encajas</h3><p>Cada oferta llega con su porcentaje de encaje y con lo que te falta para cumplirla.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><h3>Sigue cada candidatura</h3><p>Guarda las que te interesan y controla llamadas, entrevistas y descartes.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Empieza en tres pasos</h2>
+    <ol class="grid steps">
+      <li class="card"><h3>Descarga y abre</h3><p>Abre <b>JobSonar.exe</b> y acepta instalar. Tendrás el icono en el escritorio.</p></li>
+      <li class="card"><h3>Sube tu CV</h3><p>En el icono de ajustes, añade tu CV en PDF o Word y dinos qué trabajo buscas.</p></li>
+      <li class="card"><h3>Pulsa buscar</h3><p>En «Hoy», elige la IA y pulsa <b>Buscar ofertas</b>. Comprueba siempre que el anuncio sigue abierto.</p></li>
+    </ol>
+  </section>
+
+  <section id="requisitos">
+    <h2>Antes de instalar</h2>
+    <details open><summary>Necesitas la herramienta de tu IA</summary>
+      <p>Instálala e inicia sesión en ella. Haber entrado en la web o en la app de tu IA no basta.</p>
+      <table><tr><td>Claude</td><td>Claude Code</td></tr><tr><td>ChatGPT</td><td>Codex CLI</td></tr><tr><td>Gemini</td><td>Antigravity CLI</td></tr></table>
+    </details>
+    <details><summary>Windows dice «Windows protegió su PC»</summary>
+      <p>Pasa porque el programa no está firmado. Si lo has descargado desde esta página, pulsa <b>Más información</b> y después <b>Ejecutar de todas formas</b>.</p>
+    </details>
+    <details><summary>¿Dónde quedan mis datos?</summary>
+      <p>Se guardan en tu equipo. El texto de tu CV y tus preferencias se envían a la IA que elijas para buscar, y quedan sujetos a sus condiciones. Puedes exportarlos, y al desinstalar se borran.</p>
+    </details>
+    <details><summary>¿Me entero si hay una versión nueva?</summary>
+      <p>Sí. La aplicación te avisa al abrirla y te ofrece el botón para descargarla.</p>
+    </details>
+  </section>
+
+  <div class="cta">
+    <h2>Deja de buscar a mano</h2>
+    <a class="btn" href="https://github.com/danielmtnzc/job_sonar/releases/latest/download/JobSonar.exe">Descargar JobSonar</a>
+  </div>
+</main>
+
+<footer class="wrap">
+  <a href="mailto:aevloop.dev@gmail.com">aevloop.dev@gmail.com</a> · <a href="https://github.com/danielmtnzc/job_sonar">GitHub</a> · Licencia MIT
+</footer>
+</body>
+</html>
