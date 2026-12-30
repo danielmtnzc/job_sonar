@@ -900,6 +900,7 @@ function signals(o){
   if(e==="pendiente"&&isFill(o)) out.push(`<span class="tag fill" title="${esc(o.motivoRelleno||"No cumple todos tus filtros")}">Para completar</span>`);
   if(e==="pendiente"){const d=daysSince(o.fecha);if(d>=7)out.push(`<span class="tag warn">Caduca pronto · ${d} días</span>`)}
   if(o.anuncioCerrado&&e!=="cerrada") out.push(`<span class="tag bad">Anuncio cerrado</span>`);
+  else if(o.sinComprobar&&e==="pendiente") out.push(`<span class="tag warn">Sin comprobar</span>`);
   if(e==="descartada"&&o.motivoDescarte) out.push(`<span class="tag">${esc(o.motivoDescarte)}</span>`);
   if(e==="cerrada"&&o.autoCerrada) out.push(`<span class="tag">Cerrada automáticamente</span>`);
   return out.join("");
@@ -1168,7 +1169,7 @@ function revCard(r){
   return `<div class="card rv">
     <span class="logo${anon?" anon":""}" style="--h:${hue(title)}" aria-hidden="true">${anon?I_EYE:esc(initials(title))}</span>
     <span class="info"><b>${esc(title)}</b><span class="role">${esc(sub)}</span>
-      <span class="tags">${money(r)}${extra?`<span class="tag">${esc(extra)}</span>`:""}${r.ubicacion?`<span class="tag">${esc(r.ubicacion)}</span>`:""}${r.modalidad&&!/remot/i.test(extra)?`<span class="tag">${esc(r.modalidad)}</span>`:""}${!anon&&r.fuente?`<span class="tag">${esc(r.fuente)}</span>`:""}${r.fecha?`<span class="tag">${esc(fmtDate(r.fecha))}</span>`:""}</span>
+      <span class="tags">${money(r)}${extra?`<span class="tag">${esc(extra)}</span>`:""}${r.ubicacion?`<span class="tag">${esc(r.ubicacion)}</span>`:""}${r.modalidad&&!/remot/i.test(extra)?`<span class="tag">${esc(r.modalidad)}</span>`:""}${!anon&&r.fuente?`<span class="tag">${esc(r.fuente)}</span>`:""}${r.fecha?`<span class="tag">${esc(fmtDate(r.fecha))}</span>`:""}${r.sinComprobar?`<span class="tag warn">Sin comprobar</span>`:""}</span>
       ${r.nota?`<span class="rvnote">${esc(r.nota)}</span>`:""}
       ${prep?`<span class="tags"><span class="tag ok">CV en preparación · llega con la próxima búsqueda</span></span>`:""}
       <span class="rvacts">${r.url?`<a class="mini go" href="${esc(r.url)}" target="_blank" rel="noopener">Ver anuncio ↗</a>`:""}
@@ -2619,7 +2620,7 @@ function runMsg(text,err,login){
   if(login) $("#login").onclick=()=>api("/api/login?ia="+iaSel(),{method:"POST"}).then(()=>runMsg("Entra en tu cuenta en la ventana que se ha abierto. Cuando termines, pulsa «Buscar ofertas».")).catch(e=>runMsg(e.message,true));
 }
 function setBusy(on,secs,quien){
-  const b=$("#buscar");b.disabled=on;$("#ia").disabled=on;
+  const b=$("#buscar");b.disabled=on||checking;$("#ia").disabled=on;
   b.textContent=on?`${NOMBRE[quien||iaSel()]} está trabajando… ${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}`:"Buscar ofertas";
 }
 function extractJson(text,open,close){
@@ -2713,6 +2714,7 @@ async function addFound(res){
       if(!o.puesto||(col==="ofertas"&&!o.empresa)||seen.has(key(o))||(o.url&&seen.has(o.url))) continue;
       seen.add(key(o));if(o.url)seen.add(o.url);
       o.salario=money_(x.salario);
+      o.sinComprobar=true; // until the app reads the ad itself
       if(col==="ofertas"){
         Object.assign(o,{rank:++n,seccion:"encaja",encaje:pct(x.encaje),encajeDesglose:(Array.isArray(x.encajeDesglose)?x.encajeDesglose:[]).slice(0,5).map(d=>({area:str(d.area),valor:pct(d.valor),nota:str(d.nota)})),
           resumen:str(x.resumen),cumples:strs(x.cumples),faltan:strs(x.faltan),estado:"pendiente",notas:"",notasLog:[],historial:[]});
@@ -2721,13 +2723,48 @@ async function addFound(res){
     }
   }
   if(n+r) await store.write(changes);
-  return {n,r};
+  return {n,r,paths:Object.keys(changes)};
 }
+/* The app reads each ad itself, after saving them: closed ones go to the archive, older pending ones are marked,
+   and what can't be read stays flagged. */
+async function checkSaved(paths){
+  const web=u=>/^https?:\/\//i.test(u||""), docs=store.data.docs;
+  const fresh=paths.filter(p=>web(docs[p]?.url));
+  const waiting=offers.filter(o=>est(o)==="pendiente"&&web(o.url)&&!paths.includes("ofertas/"+o.id))
+    .sort((a,b)=>String(a.comprobada||"").localeCompare(String(b.comprobada||""))); // longest unchecked first
+  const links=[...new Set([...fresh.map(p=>docs[p].url),...waiting.map(o=>o.url)])].slice(0,80);
+  let state={};
+  if(links.length) try{state=await api("/api/comprobar",{method:"POST",body:JSON.stringify(links)})}catch(e){}
+  const changes={}, now=new Date().toISOString(), closed={ofertas:0,revisar:0};
+  // The current document is patched: it may have been touched while we were checking.
+  for(const p of fresh){
+    const cur=store.data.docs[p], s=cur&&state[cur.url], col=p.split("/")[0];
+    if(s==="abierta") changes[p]={...cur,sinComprobar:false};
+    if(s!=="cerrada") continue;
+    if(col==="ofertas"&&cur.estado==="pendiente") changes[p]={...cur,sinComprobar:false,estado:"cerrada",autoCerrada:true,historial:[...(cur.historial||[]),{estado:"cerrada",fecha:now}]};
+    else if(col==="revisar"&&cur.estado==="nueva") changes[p]={...cur,sinComprobar:false,estado:"descartada"};
+    else continue;
+    closed[col]++;
+  }
+  for(const o of waiting){
+    const p="ofertas/"+o.id, cur=store.data.docs[p], s=cur&&state[cur.url];
+    if(!s) continue;
+    changes[p]={...cur,comprobada:now,...(s==="?"?{}:{anuncioCerrado:s==="cerrada",sinComprobar:false})};
+  }
+  if(Object.keys(changes).length) await store.write(changes);
+  return closed;
+}
+let checking=false;
 async function finishSearch(promise){
   try{
-    const {n,r}=await addFound(extractJson(await promise,"{","}"));
-    runMsg(n+r?`${n} ${n===1?"oferta nueva":"ofertas nuevas"}${r?` y ${r} para revisar`:""}. Abre cada anuncio para comprobar que sigue activo.`:"No ha encontrado ofertas que no tuvieras ya.");
+    const {n,r,paths}=await addFound(extractJson(await promise,"{","}"));
+    checking=true;$("#buscar").disabled=true;
+    runMsg("Comprobando que las ofertas sigan abiertas…");
+    const closed=await checkSaved(paths), gone=closed.ofertas+closed.revisar, nn=n-closed.ofertas, rr=r-closed.revisar;
+    const found=nn+rr?`${nn} ${nn===1?"oferta nueva":"ofertas nuevas"}${rr?` y ${rr} para revisar`:""}.`:"No ha quedado ninguna oferta nueva.";
+    runMsg(found+(gone?` ${gone} ya ${gone===1?"estaba cerrada":"estaban cerradas"}.`:"")+(nn+rr?" Las marcadas «Sin comprobar» ábrelas para ver si siguen activas.":""));
   }catch(e){runMsg(e.message,true,true)}
+  finally{checking=false;$("#buscar").disabled=aiBusy}
 }
 async function prepareInterview(id){
   const o=offers.find(x=>x.id===id); if(!o) return;

@@ -203,6 +203,18 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(w, 413, map[string]string{"error": "Demasiado grande."})
 		return
 	}
+	// Outside the lock: it takes a while and touches no data.
+	if r.Method == "POST" && r.URL.Path == "/api/comprobar" {
+		var links []string
+		if json.Unmarshal(body, &links) != nil || len(links) > 80 {
+			reply(w, 400, map[string]string{"error": "enlaces"})
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
+		defer cancel()
+		reply(w, 200, checkAds(ctx, links))
+		return
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	ok := map[string]bool{"ok": true}

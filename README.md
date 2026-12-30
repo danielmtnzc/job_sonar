@@ -54,7 +54,7 @@ La sesión de estas herramientas es propia: haber entrado en la web o en la app 
 2. Sube tu CV en PDF o Word y rellena puestos, modalidad y ubicación.
 3. En **Hoy**, elige la IA y pulsa **Buscar ofertas**.
 
-Comprueba siempre que cada anuncio sigue abierto: la IA puede equivocarse.
+Después de buscar, JobSonar lee la página de cada anuncio y manda al Archivo, como «Cerrada automáticamente», los que ya están cerrados. Los que no puede leer (por ejemplo, si el portal pide un CAPTCHA) salen como «Sin comprobar»: ábrelos para verlo.
 
 ## Tus datos
 

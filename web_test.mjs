@@ -58,7 +58,7 @@ test("adds only new, well formed offers", async () => {
     {empresa: "Nueva", puesto: "QA", url: "javascript:alert(1)", encaje: 250, cumples: "no es lista", salario: {min: "30000"}},
     {empresa: "Nueva", puesto: "QA"},                                       // repeated in the answer
   ], revisar: [{puesto: "Soporte", url: "https://a.example/2"}]});
-  assert.deepEqual(count, {n: 1, r: 1});
+  assert.deepEqual([count.n, count.r, count.paths.length], [1, 1, 2]);
   const [offer, review] = app.saved();
   assert.equal(offer.url, "");
   assert.equal(offer.encaje, 100);
@@ -69,5 +69,32 @@ test("adds only new, well formed offers", async () => {
 });
 
 test("survives an answer with the wrong shape", async () => {
-  assert.deepEqual(await load().add({ofertas: "ninguna"}), {n: 0, r: 0});
+  assert.deepEqual(await load().add({ofertas: "ninguna"}), {n: 0, r: 0, paths: []});
+});
+
+test("archives closed ads, marks pending ones and keeps unread ones flagged", async () => {
+  const url = n => "https://a.example/" + n;
+  const docs = {
+    "ofertas/a": {url: url(1), estado: "pendiente", sinComprobar: true},
+    "ofertas/b": {url: url(2), estado: "pendiente", sinComprobar: true},
+    "ofertas/c": {url: url(3), estado: "pendiente", sinComprobar: true},
+    "ofertas/d": {url: url(4), estado: "aplicada", sinComprobar: true},   // touched during the check
+    "revisar/e": {url: url(5), estado: "nueva", sinComprobar: true},
+    "ofertas/old": {url: url(6), estado: "pendiente", anuncioCerrado: true},
+  };
+  const ctx = vm.createContext({
+    offers: [{id: "old", url: url(6)}], est: () => "pendiente",
+    api: async () => ({[url(1)]: "abierta", [url(2)]: "cerrada", [url(3)]: "?", [url(4)]: "cerrada", [url(5)]: "cerrada", [url(6)]: "abierta"}),
+    store: {data: {docs}, write: async c => Object.assign(docs, c)},
+  });
+  vm.runInContext(cut("async function checkSaved(", "let checking="), ctx);
+  ctx.value = Object.keys(docs).slice(0, 5);
+  const closed = JSON.parse(JSON.stringify(await vm.runInContext("checkSaved(value)", ctx)));
+  assert.deepEqual(closed, {ofertas: 1, revisar: 1});
+  assert.equal(docs["ofertas/a"].sinComprobar, false);
+  assert.equal(docs["ofertas/b"].estado, "cerrada");
+  assert.equal(docs["ofertas/c"].sinComprobar, true);
+  assert.equal(docs["ofertas/d"].estado, "aplicada");
+  assert.equal(docs["revisar/e"].estado, "descartada");
+  assert.equal(docs["ofertas/old"].anuncioCerrado, false);
 });
